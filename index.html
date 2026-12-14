@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Conta Laranja</title>
+  <style>
+    :root{--orange:#ff6b00;--ink:#202124;--gray:#6d7075;--bg:#f5f6f7;--line:#e9eaec}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
+    .top{background:linear-gradient(135deg,#ff7b00,#f45100);color:white;padding:calc(18px + env(safe-area-inset-top)) 21px 25px;border-radius:0 0 27px 27px;box-shadow:0 8px 25px #ff6b0030}
+    .head{display:flex;align-items:center;justify-content:space-between}
+    .brand{font-weight:900;font-size:27px;letter-spacing:-1.4px}
+    .icons{font-size:21px;display:flex;gap:18px}
+    .chip{display:inline-flex;border:1px solid #ffffff80;background:#ffffff22;padding:6px 10px;border-radius:99px;font-size:10px;letter-spacing:.45px;font-weight:700;margin-top:14px}
+    .greet{font-size:22px;font-weight:700;margin:22px 0 19px}
+    .balance-label{font-size:13px;opacity:.9}
+    .balance{font-size:34px;font-weight:800;letter-spacing:-1px;margin:6px 0 16px}
+    .edit{background:#fff;color:#e95b00;border:0;border-radius:12px;padding:10px 13px;font-weight:700}
+    .quick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:24px}
+    .quick button{background:#ffffff20;border:1px solid #ffffff30;color:#fff;border-radius:16px;padding:13px 3px;font-size:12px}
+    .quick b{display:block;font-size:23px;margin-bottom:8px;font-weight:500}
+    main{padding:0 16px 110px}
+    .card{background:#fff;border-radius:20px;padding:18px;margin:16px 0;box-shadow:0 4px 15px #1a1a1a06}
+    .flex{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .muted{color:var(--gray);font-size:13px}
+    .money{font-size:25px;font-weight:800;margin:8px 0}
+    .smalltag{color:#e95b00;font-size:12px;font-weight:700}
+    .mini-card{background:linear-gradient(120deg,#242424,#3a3a3a);color:#fff;border-radius:18px;padding:18px;min-width:125px}
+    .mini-card .brand{color:#ff8a25;font-size:18px}
+    .section{font-size:18px;margin:25px 3px 12px}
+    .tx{list-style:none;margin:0;padding:0}
+    .tx li{padding:15px 0;border-bottom:1px solid var(--line)}
+    .tx li:last-child{border:0}
+    .txrow{display:flex;justify-content:space-between;gap:8px;align-items:center}
+    .positive{color:#118652;font-weight:700}
+    .negative{font-weight:700}
+    .round{width:42px;height:42px;border-radius:50%;background:#fff1e6;color:#ed6500;display:grid;place-items:center;font-size:20px;flex-shrink:0}
+    .left{display:flex;gap:12px;align-items:center}
+    .bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e8e8e8;display:flex;justify-content:space-around;padding:11px 3px calc(10px + env(safe-area-inset-bottom));color:#666;font-size:11px}
+    .bottom div{text-align:center}
+    .bottom .active{color:#ed6500;font-weight:700}
+    .modal{display:none;position:fixed;inset:0;background:#0007;align-items:center;justify-content:center;padding:20px}
+    .modal.open{display:flex}
+    .dialog{background:white;border-radius:22px;padding:22px;width:100%;max-width:390px}
+    .dialog input{width:100%;padding:13px;border:1px solid #d7d7d7;border-radius:12px;font:inherit;margin:8px 0 14px}
+    .primary,.secondary{width:100%;border:0;border-radius:13px;padding:14px;font-weight:800;margin-top:8px}
+    .primary{background:#ff6b00;color:white}
+    .secondary{background:#eee;color:#333}
+    .fine{font-size:11px;color:#777;text-align:center;line-height:1.5;margin:18px 3px}
+    .toast{position:fixed;top:15px;left:15px;right:15px;background:#222;color:white;padding:12px;border-radius:12px;display:none;text-align:center;font-size:13px}
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast">Operação simulada — nenhum dinheiro foi movimentado.</div>
+  <header class="top">
+    <div class="head">
+      <div class="brand">inter<span style="opacity:.7">·</span></div>
+      <div class="icons"><span>⌕</span><span>♡</span><span>☻</span></div>
+    </div>
+    <span class="chip"></span>
+    <div class="greet">Olá, Renê Ezequiel 👋</div>
+    <div class="balance-label">Saldo disponível</div>
+    <div class="balance" id="balance">R$ 1.253.027,08</div>
+    <button class="edit" onclick="openModal('saldo')">✎　Personalizar saldo</button>
+    <div class="quick">
+      <button onclick="openModal('pix')"><b>◇</b>Pix</button>
+      <button onclick="openModal('pagar')"><b>▤</b>Pagar</button>
+      <button onclick="openModal('transferir')"><b>⇄</b>Transferir</button>
+      <button onclick="openModal('depositar')"><b>＋</b>Depositar</button>
+    </div>
+  </header>
+  <main>
+    <div class="card flex">
+      <div>
+        <b>Cartão</b>
+        <div class="muted" style="margin-top:6px">Limite</div>
+        <div class="money">R$ 35.000,00</div>
+        <span class="smalltag">Cartão virtual · exemplo</span>
+      </div>
+      <div class="mini-card">
+        <div class="brand">inter·</div>
+        <div style="margin-top:27px;letter-spacing:2px">••••  ••••</div>
+        <div style="font-size:12px;margin-top:7px">RENÊ EZEQUIEL</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="flex"><b>Investimentos</b><span class="smalltag">DEMO ›</span></div>
+      <div class="money">R$ 198.823,04</div>
+      <div class="muted">Rendimento real</div>
+      <div style="height:7px;background:#fff0e4;border-radius:20px;margin-top:17px">
+        <div style="width:68%;height:7px;background:#ff7900;border-radius:20px"></div>
+      </div>
+    </div>
+    <h3 class="section">Movimentações recentes</h3>
+    <div class="card">
+      <ul class="tx" id="tx">
+        <li>
+          <div class="txrow">
+            <div class="left">
+              <div class="round">◇</div>
+              <div><b>Pix recebido · exemplo</b><div class="muted">Hoje · registro</div></div>
+            </div>
+            <span class="positive">+ R$ 8.500,00</span>
+          </div>
+        </li>
+        <li>
+          <div class="txrow">
+            <div class="left">
+              <div class="round">↗</div>
+              <div><b>Transferência · exemplo</b><div class="muted">Hoje · registro</div></div>
+            </div>
+            <span class="negative">− R$ 1.200,00</span>
+          </div>
+        </li>
+      </ul>
+    </div>
+    <p class="fine">comprovantes.</p>
+  </main>
+  <nav class="bottom">
+    <div class="active">⌂<br>Início</div>
+    <div>▥<br>Investir</div>
+    <div>◇<br>Pix</div>
+    <div>▰<br>Cartões</div>
+    <div>•••<br>Menu</div>
+  </nav>
+  <div class="modal" id="modal">
+    <div class="dialog">
+      <h3 id="title">Editar saldo</h3>
+      <label id="label">Valor em reais</label>
+      <input id="val" inputmode="decimal" placeholder="Ex.: 2500,00">
+      <label id="extraLabel">Identificação</label>
+      <input id="extra" placeholder="Contato demonstrativo">
+      <button class="primary" onclick="submitAction()">Confirmar simulação</button>
+      <button class="secondary" onclick="closeModal()">Cancelar</button>
+      <p class="muted">Apenas uma demonstração local. Nenhuma operação bancária ocorre.</p>
+    </div>
+  </div>
+  <script>
+    let saldo = 1253027.08, mode = 'saldo';
+    const fmt = n => n.toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
+
+    function openModal(m) {
+      mode = m;
+      modal.classList.add('open');
+      val.value = '';
+      extra.value = '';
+      let names = {saldo:'Personalizar saldo ',pix:'Pix ',pagar:'Pagamento ',transferir:'Transferência ',depositar:'Depósito '};
+      title.textContent = names[m];
+      label.textContent = m === 'saldo' ? 'Novo saldo (R$)' : 'Valor (R$)';
+      extraLabel.style.display = extra.style.display = m === 'saldo' ? 'none' : 'block';
+    }
+    function closeModal() { modal.classList.remove('open'); }
+    function toast() {
+      let t = document.getElementById('toast');
+      t.style.display = 'block';
+      setTimeout(() => t.style.display = 'none', 2200);
+    }
+    function addTx(name, n, who) {
+      let li = document.createElement('li'), row = document.createElement('div');
+      row.className = 'txrow';
+      let left = document.createElement('div');
+      left.className = 'left';
+      let circle = document.createElement('div');
+      circle.className = 'round';
+      circle.textContent = n >= 0 ? '◇' : '↗';
+      let info = document.createElement('div'), b = document.createElement('b'), sub = document.createElement('div');
+      b.textContent = name + ' · ' + who;
+      sub.className = 'muted';
+      sub.textContent = 'Agora · simulação';
+      info.append(b, sub);
+      left.append(circle, info);
+      let amount = document.createElement('span');
+      amount.className = n >= 0 ? 'positive' : 'negative';
+      amount.textContent = (n >= 0 ? '+ ' : '− ') + fmt(Math.abs(n));
+      row.append(left, amount);
+      li.append(row);
+      document.getElementById('tx').prepend(li);
+    }
+    function submitAction() {
+      let n = Number(val.value.trim().replace(/\./g,'').replace(',','.'));
+      if (!Number.isFinite(n) || n < 0) { alert('Digite um valor válido.'); return; }
+      let who = extra.value.trim() || 'Contato demo';
+      if (mode === 'saldo') {
+        saldo = n;
+      } else if (mode === 'depositar') {
+        saldo += n;
+        addTx('Depósito fictício', n, who);
+      } else {
+        if (n > saldo) { alert('Saldo simulado insuficiente.'); return; }
+        saldo -= n;
+        addTx({pix:'Pix simulado', pagar:'Pagamento simulado', transferir:'Transferência simulada'}[mode], -n, who);
+      }
+      document.getElementById('balance').textContent = fmt(saldo);
+      closeModal();
+      toast();
+    }
+  </script>
+</body>
+</html>
